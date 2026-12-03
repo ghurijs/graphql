@@ -10,7 +10,7 @@ import {
   GraphQLNonNull,
 } from 'graphql'
 import { nonNull, type TypeBuilder } from '../builder'
-import { GraphQLConfigurationError } from '../errors'
+import { compositeLookupMessage, GraphQLConfigurationError } from '../errors'
 import { checkObjectPermissions } from '../permissions'
 import type { ResolveInfo, TypeRef } from '../types/definitions'
 import { typeQueryset } from '../types/modeltype'
@@ -62,7 +62,10 @@ export class ModelMutation extends ClientIDMutation {
 
   static lookupField(): string {
     const meta = this.mmeta()
-    return meta.lookupField ?? meta.model._meta.pk.name
+    if (meta.lookupField) return meta.lookupField
+    if (meta.model._meta.isCompositePk)
+      throw new GraphQLConfigurationError(compositeLookupMessage(this.name, meta.model))
+    return meta.model._meta.pk.name
   }
 
   static returnField(): string {

@@ -910,7 +910,8 @@ export class TypeBuilder {
     const opts = model._meta
     const all: Array<{ name: string; field?: any; rel?: any }> = []
     for (const f of opts.forwardFields as any[]) {
-      if (f.hidden) continue
+      // A composite primary key is left out by default (its members are exposed); list 'pk' to get the tuple.
+      if (f.hidden || f.internalType === 'CompositePrimaryKey') continue
       all.push({ name: f.name, field: f })
     }
     for (const r of opts.relatedObjects as any[]) {
@@ -954,6 +955,13 @@ export class TypeBuilder {
     const declared = declaredFields(cls)
     const isNode = this.implementsNode(cls)
     const typeName = typeNameOf(cls)
+    const model = modelOf(cls)
+    if (isNode && model._meta.isCompositePk && !(cls as any).resolveId) {
+      throw new GraphQLConfigurationError(
+        `${cls.name} implements Node, but ${model._meta.objectName} has a composite primary key: a relay global ID ` +
+          'needs a single value. Define static resolveId() and getNode() on the type, or drop the Node interface.',
+      )
+    }
     // interface fields (other than Node's id, generated below)
     for (const [name, ref] of Object.entries(this.interfaceFieldRefs(cls))) {
       if (name === 'id' && isNode) continue
@@ -1043,6 +1051,14 @@ export class TypeBuilder {
     const f = entry.field
     if (f.manyToMany) return this.manyToManyConfig(cls, entry, ext)
     if (f.isRelation) return this.foreignKeyConfig(cls, entry, ext)
+    if (f.internalType === 'CompositePrimaryKey') {
+      // `pk: [ID!]!`: the member values (always loaded, so no column hint for the optimizer)
+      return {
+        type: nonNull(new GraphQLList(nonNull(GraphQLID))),
+        description: f.helpText || 'The values of the composite primary key.',
+        resolve: (obj) => obj?.pk,
+      }
+    }
     // scalar
     ext.columns![name] = f.name
     const enumT = this.choiceEnumFor(f, cls)
