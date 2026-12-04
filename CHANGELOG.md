@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.4
 
 - Composite primary keys (`@ghuri/orm` `CompositePrimaryKey`): `ModelType` leaves the key out by default and exposes
   `pk: [ID!]!` when `fields` lists it. A relay `Node` type of such a model, and mutations that update or delete by
