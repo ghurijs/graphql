@@ -122,3 +122,11 @@ export function withErrorCode(error: GraphQLError): GraphQLError {
     extensions: { ...error.extensions, code: errorCode(error.originalError) },
   })
 }
+
+/** A mutation that updates or deletes by `pk` can't target a model with a composite primary key. */
+export function compositeLookupMessage(mutation: string, model: { _meta: { objectName: string } }): string {
+  return (
+    `${mutation} can't look up ${model._meta.objectName} objects by 'pk': the model has a composite primary key. ` +
+    'Set Meta.lookupField to a unique field.'
+  )
+}

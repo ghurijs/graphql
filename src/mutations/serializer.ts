@@ -18,6 +18,7 @@ import {
   GraphQLString,
 } from 'graphql'
 import { enumValueName, type TypeBuilder } from '../builder'
+import { compositeLookupMessage, GraphQLConfigurationError } from '../errors'
 import { checkObjectPermissions } from '../permissions'
 import { DateScalar, DateTime, Decimal, JSONScalar, Time, UUID } from '../scalars'
 import type { ResolveInfo, TypeRef } from '../types/definitions'
@@ -238,7 +239,12 @@ export class SerializerMutation extends ClientIDMutation {
   }
 
   static lookupField(): string {
-    return this.smeta().lookupField ?? this.model()?._meta.pk.name ?? 'id'
+    const explicit = this.smeta().lookupField
+    if (explicit) return explicit
+    const model = this.model()
+    if (model?._meta.isCompositePk)
+      throw new GraphQLConfigurationError(compositeLookupMessage(this.name, model))
+    return model?._meta.pk.name ?? 'id'
   }
 
   static override discoverRefs(): TypeRef[] {

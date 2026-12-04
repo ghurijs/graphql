@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Composite primary keys (`@ghuri/orm` `CompositePrimaryKey`): `ModelType` leaves the key out by default and exposes
+  `pk: [ID!]!` when `fields` lists it. A relay `Node` type of such a model, and mutations that update or delete by
+  `pk`, throw `GraphQLConfigurationError` (define `resolveId()` / `getNode()`, or set `Meta.lookupField`).
+
 ## 0.1.0-alpha.3
 
 - **File uploads**: the `Upload` scalar and the
