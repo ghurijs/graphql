@@ -1,6 +1,6 @@
 {
   "name": "@ghuri/graphql",
-  "version": "0.1.0-alpha.4",
+  "version": "0.1.0-alpha.5",
   "description": "Ghuri GraphQL: graphene-django style schemas from your models, with REST serializers, permissions and auth reused",
   "type": "module",
   "license": "MIT",
@@ -43,7 +43,7 @@
     "LICENSE"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12"
   },
   "scripts": {
     "build": "tsup",
@@ -59,7 +59,7 @@
     "@ghuri/orm": "^0.1.0-alpha.0",
     "@ghuri/rest": "^0.1.0-alpha.0",
     "graphql": "^17.1.0",
-    "hono": "^4.13.0"
+    "hono": "^5.0.0"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.6",
@@ -72,7 +72,7 @@
     "better-sqlite3": "^13.1.0",
     "esbuild": "^0.27.7",
     "graphql": "^17.1.0",
-    "hono": "^4.13.0",
+    "hono": "^5.0.0",
     "miniflare": "^4.20260730.0",
     "tsup": "^8.5.1",
     "typescript": "~5.9.3",
