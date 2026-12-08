@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Hono 5: the `hono` peer and dev dependency is now `^5.0.0`, and `engines.node` is `>=22.12` (Hono 5 needs it). Apps
+  must upgrade `hono` with this release.
+
 ## 0.1.0-alpha.4
 
 - Composite primary keys (`@ghuri/orm` `CompositePrimaryKey`): `ModelType` leaves the key out by default and exposes
